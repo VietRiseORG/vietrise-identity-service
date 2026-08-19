@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Thiết lập Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: '1.24'
+
+    - name: Cài đặt dependencies
+      run: go mod download
+
+    - name: Chạy Go Vet
+      run: go vet ./...
+
+    - name: Chạy GolangCI-Lint
+      uses: golangci/golangci-lint-action@v3
+      with:
+        version: latest
+
+    - name: Chạy Tests
+      run: go test -v -race ./...
+
+    - name: Build ứng dụng
+      run: go build -v ./cmd/server
